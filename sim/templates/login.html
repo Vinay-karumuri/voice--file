@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — FieldVoice AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}" />
+</head>
+<body data-initial-role="{{ initial_role or 'user' }}">
+  <div class="auth-layout">
+    <!-- Left Executive Brand Panel -->
+    <section class="brand-panel">
+      <div class="brand-top">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">FieldVoice AI</div>
+          <div class="brand-sub">Sales &amp; Support Studio</div>
+        </div>
+      </div>
+
+      <div class="hero-content">
+        <span class="hero-chip">Track 2 · Voice-First CRM</span>
+        <h1>Capture field visits in seconds. Never lose a follow-up.</h1>
+        <p class="hero-copy">
+          Speak in English, Telugu, Hindi, or mixed speech. Automatically match against
+          your master client list (<code>T2 Data</code>), flag ambiguities, and draft grounded WhatsApp &amp; Email follow-ups.
+        </p>
+
+        <div class="feature-list">
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            </div>
+            <div>
+              <strong>Multilingual Voice Logging</strong>
+              <span>Live mic &amp; audio upload with Gemini / Whisper STT</span>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+            </div>
+            <div>
+              <strong>Role-Based Access Control</strong>
+              <span>Dedicated <strong>User</strong> &amp; <strong>Admin</strong> portals backed by SQLite</span>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+              <strong>Safe &amp; Non-Destructive</strong>
+              <span>Master Excel stays read-only; drafts never auto-send</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="brand-footer">
+        <span>Dataset: Hackathon_Master_Data.xlsx</span>
+        <span>Ref Date: Tue, 22 Dec 2026</span>
+      </div>
+    </section>
+
+    <!-- Right Sign-In Card Panel -->
+    <section class="form-panel">
+      <div class="login-card">
+        <div class="mobile-brand">
+          <div class="brand-mark sm">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+          </div>
+          <span class="mobile-brand-name">FieldVoice AI</span>
+        </div>
+
+        <div class="card-head">
+          <span id="roleBadge" class="role-badge user">User Portal</span>
+          <h2 id="formTitle">User Login</h2>
+          <p id="formSubtitle">Sign in as a Field Sales Representative to log visits, upload audio, and draft follow-ups.</p>
+        </div>
+
+        <!-- 2-Login Switcher: User vs Admin -->
+        <div class="role-tabs" role="tablist" aria-label="Select login portal">
+          <button type="button" class="role-tab active" data-role="user" role="tab" aria-selected="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <span>User Login</span>
+          </button>
+          <button type="button" class="role-tab" data-role="admin" role="tab" aria-selected="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Admin Login</span>
+          </button>
+        </div>
+
+        {% if registered %}
+        <div class="alert-success" role="status">Account created successfully! Sign in below with your new username and password.</div>
+        {% endif %}
+        <div id="loginError" class="alert-error hidden" role="alert"></div>
+
+        <form id="loginForm" autocomplete="on">
+          <input type="hidden" id="selectedRole" name="role" value="{{ initial_role or 'user' }}" />
+
+          <div class="field-group">
+            <label for="usernameInput">Username</label>
+            <div class="input-wrap">
+              <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              <input id="usernameInput" name="username" type="text" placeholder="Enter your username" required autocomplete="username" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="passwordInput">Password</label>
+            <div class="input-wrap">
+              <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input id="passwordInput" name="password" type="password" placeholder="Enter your password" required autocomplete="current-password" />
+              <button type="button" id="togglePwBtn" class="pw-toggle" aria-label="Show password">
+                <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-options">
+            <label class="checkbox-label">
+              <input type="checkbox" id="rememberCheckbox" name="remember" />
+              <span>Keep me signed in</span>
+            </label>
+          </div>
+
+          <button type="submit" id="submitBtn" class="submit-btn user">
+            <span id="submitBtnText">Sign in as User</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </form>
+
+        <div class="permissions-box" id="permissionsBox">
+          <div class="perm-title" id="permTitle">User Portal Access</div>
+          <ul id="permList">
+            <li>Record &amp; upload voice notes, run AI extraction</li>
+            <li>Browse master clients &amp; test customer matching</li>
+            <li>Log &amp; update visits, draft EN/TE follow-up messages</li>
+          </ul>
+        </div>
+
+        <div class="auth-switch-link" id="registerLinkWrap">
+          New field rep? <a href="/register">Create a User Account →</a>
+        </div>
+
+        <p class="footer-note">
+          Passwords are encrypted with salted hashing in SQLite. API keys remain strictly server-side.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/login.js') }}"></script>
+</body>
+</html>

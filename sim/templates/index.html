@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FieldVoice AI — Voice-First Field Sales & Support Logger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <!-- Elevated Deep-Navy Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">FieldVoice AI</div>
+          <div class="brand-sub">Sales &amp; Support Studio</div>
+        </div>
+      </div>
+
+      <div class="nav-section-label">Workspace</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="new-visit">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <span>New Visit</span>
+        </button>
+        <button class="nav-item" data-view="upload-audio">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Upload Audio</span>
+        </button>
+
+        <div class="nav-section-label nav-section-spaced">Records &amp; Follow-up</div>
+        <button class="nav-item" data-view="customers">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Customer Details</span>
+        </button>
+        <button class="nav-item" data-view="history">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+          <span>Visit History</span>
+        </button>
+        <button class="nav-item" data-view="follow-ups">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Follow-ups</span>
+          <span id="navFollowUpBadge" class="nav-badge hidden">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-status-card">
+          <div class="sidebar-status-top">
+            <div>
+              <div class="meta-label">Reference Date</div>
+              <div id="sidebarRefDate" class="meta-value">2026-12-22</div>
+            </div>
+            <span class="sidebar-chip">T2 Live</span>
+          </div>
+          <div id="sidebarStatusStack" class="status-stack"></div>
+        </div>
+
+        <div class="sidebar-user-card" id="sidebarUserCard">
+          <div class="sidebar-user-row">
+            <div class="user-avatar" id="userAvatarInitials">{{ (current_user.full_name[:2] if current_user and current_user.full_name else 'US')|upper }}</div>
+            <div class="user-meta">
+              <div class="user-name" id="sidebarUserName">{{ current_user.full_name if current_user else 'Signed In' }}</div>
+              <span class="role-pill {{ 'admin' if current_user and current_user.role == 'admin' else 'user' }}" id="sidebarUserRole">{{ (current_user.role if current_user else 'user')|upper }}</span>
+            </div>
+          </div>
+          <div class="user-actions-row">
+            {% if current_user and current_user.role == 'admin' %}
+            <button type="button" class="sidebar-action-btn" id="manageUsersBtn">Users</button>
+            {% endif %}
+            <button type="button" class="sidebar-action-btn logout" id="logoutBtn">Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggle" class="icon-btn mobile-only" aria-label="Toggle Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-title">Dashboard</h1>
+            <p id="pageSubtitle" class="page-subtitle">Overview of field visits, reminders, and master customer records</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="refDatePill" class="pill pill-outline pill-date">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Ref: Tue, 22 Dec 2026</span>
+          </span>
+          <button class="btn btn-primary btn-sm" id="quickNewVisitBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Log Visit</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- API Warning Banner (only shown if keys are missing) -->
+      <div id="apiConfigBanner" class="banner banner-warning hidden" role="status">
+        <div>
+          <strong>AI API keys not configured:</strong>
+          <span id="apiConfigBannerText">Set <code>GEMINI_API_KEY</code> or <code>OPENAI_API_KEY</code> in your <code>.env</code> file and restart Flask to enable live Speech-to-Text, AI extraction, and follow-up drafts. Manual visit entry, dataset exploration, and customer matching remain available.</span>
+        </div>
+      </div>
+
+      <!-- Toast notifications -->
+      <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+      <!-- Views Container -->
+      <div class="content-container">
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view active">
+          <!-- Hero Command Strip -->
+          <div class="hero-strip mb-20">
+            <div class="hero-copy">
+              <div class="hero-eyebrow">Voice-First Field Sales &amp; Support</div>
+              <h2 class="hero-title">Turn multilingual field notes into verified CRM logs.</h2>
+              <p class="hero-desc">Speak naturally in English, Telugu, Hindi, or mixed speech. Automatically match against <strong>T2 Data</strong>, flag ambiguities, resolve relative dates, and draft grounded follow-ups.</p>
+            </div>
+            <div class="hero-actions">
+              <button class="btn btn-light" data-jump="new-visit">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                <span>Record Voice Note</span>
+              </button>
+              <button class="btn btn-hero-ghost" data-jump="upload-audio">Upload Audio</button>
+              <button class="btn btn-hero-ghost" data-jump="customers">Browse Clients</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="dashboardKpis"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Recent Visits</h2>
+                  <p class="card-sub">Latest saved field interactions</p>
+                </div>
+                <button class="link-btn" data-jump="history">View all →</button>
+              </div>
+              <div id="recentVisitsList" class="list-stack"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Follow-up Reminders</h2>
+                  <p class="card-sub">Pending scheduled callbacks &amp; visits</p>
+                </div>
+                <button class="link-btn" data-jump="follow-ups">Manage →</button>
+              </div>
+              <div id="dashboardFollowUps" class="list-stack"></div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-header"><h3>Client Status</h3><span class="pill pill-outline">T2 Data</span></div>
+              <div id="statusChart" class="bar-chart"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>Preferred Languages</h3><span class="pill pill-outline">T2 Data</span></div>
+              <div id="languageChart" class="bar-chart"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>Visit Mood Distribution</h3><span class="pill pill-outline">Logged</span></div>
+              <div id="moodChart" class="bar-chart"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Product Interest Demand</h2>
+                  <p class="card-sub">Aggregated from master client list</p>
+                </div>
+                <span class="pill pill-info">10 Products</span>
+              </div>
+              <div id="productDemandChart" class="bar-chart compact"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Clients Needing Attention</h2>
+                  <p class="card-sub">Dormant accounts &amp; open notes</p>
+                </div>
+                <span class="pill pill-warn">Priority</span>
+              </div>
+              <div id="attentionQueueList" class="list-stack"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: NEW VISIT -->
+        <section id="view-new-visit" class="view">
+          <!-- Workflow Step Indicator -->
+          <div class="stepper mb-20">
+            <div class="step active"><span class="step-num">1</span><span>Record or Paste</span></div>
+            <div class="step-line"></div>
+            <div class="step"><span class="step-num">2</span><span>Transcribe (EN/TE/HI)</span></div>
+            <div class="step-line"></div>
+            <div class="step"><span class="step-num">3</span><span>Match &amp; Disambiguate</span></div>
+            <div class="step-line"></div>
+            <div class="step"><span class="step-num">4</span><span>Review &amp; Save</span></div>
+          </div>
+
+          <div class="grid-2 align-start mt-0">
+            <!-- Left: Voice Recorder Studio -->
+            <div class="card card-accent-top">
+              <div class="card-header">
+                <div>
+                  <h2>Voice Recorder Studio</h2>
+                  <p class="card-sub">English, Telugu, Hindi &amp; mixed code-switched speech</p>
+                </div>
+                <span id="recordStatusPill" class="pill pill-neutral">Ready</span>
+              </div>
+
+              <div class="recorder-box" id="recorderBox">
+                <div class="waveform" id="waveformBars" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <div class="recorder-visual">
+                  <div id="recordDot" class="record-dot"></div>
+                  <div id="recordTimer" class="record-timer">00:00</div>
+                </div>
+                <div class="recorder-actions">
+                  <button id="startRecordBtn" class="btn btn-primary btn-pill">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                    <span>Start Recording</span>
+                  </button>
+                  <button id="stopRecordBtn" class="btn btn-danger btn-pill hidden">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                    <span>Stop Recording</span>
+                  </button>
+                  <button id="clearRecordBtn" class="btn btn-ghost btn-pill hidden">Discard</button>
+                </div>
+                <div id="recordedPlaybackWrap" class="playback-wrap hidden">
+                  <audio id="recordedAudioPlayer" controls></audio>
+                  <div id="recordedFileMeta" class="muted small mt-8"></div>
+                </div>
+              </div>
+
+              <div class="form-row mt-16">
+                <label class="field-label" for="newVisitLangSelect">Speech Language Hint</label>
+                <select id="newVisitLangSelect" class="select">
+                  <option value="auto">Auto-detect (English / Telugu / Hindi / Mixed)</option>
+                  <option value="en">English</option>
+                  <option value="te">Telugu (తెలుగు)</option>
+                  <option value="hi">Hindi (हिन्दी)</option>
+                </select>
+              </div>
+
+              <div class="btn-row mt-12">
+                <button id="uploadAndProcessBtn" class="btn btn-primary" disabled>Transcribe &amp; Extract (AI)</button>
+                <button id="uploadOnlyBtn" class="btn btn-outline" disabled>Save Audio Only</button>
+              </div>
+              <div id="newVisitAudioStatus" class="status-note mt-12 hidden"></div>
+            </div>
+
+            <!-- Right: Transcript & Extraction -->
+            <div class="card card-accent-top-navy">
+              <div class="card-header">
+                <div>
+                  <h2>Transcript &amp; AI Extraction</h2>
+                  <p class="card-sub">Edit text freely before extracting structured visit data</p>
+                </div>
+                <span class="pill pill-info" id="extractRefBadge">Ref: 2026-12-22</span>
+              </div>
+
+              <label class="field-label" for="transcriptInput">Visit Transcript</label>
+              <textarea id="transcriptInput" class="textarea textarea-elevated" rows="9" placeholder="Example: Hanamkonda lo Mahender anna ni kalisanu. OPC 53 Cement 200 bags kavali kani late delivery gurinchi upset unnaru. Next Friday call cheyamannaru."></textarea>
+
+              <div class="btn-row mt-12">
+                <button id="extractFromTranscriptBtn" class="btn btn-primary">Extract Visits (AI)</button>
+                <button id="openManualVisitBtn" class="btn btn-outline">Add Manual Visit</button>
+              </div>
+              <div id="extractionBanner" class="status-note mt-12 hidden"></div>
+            </div>
+          </div>
+
+          <!-- Extracted Preview Results (Supports 1..N customers per recording) -->
+          <div id="extractedResultsSection" class="card mt-20 hidden">
+            <div class="card-header">
+              <div>
+                <h2>Extracted Visit Records (<span id="extractedCount">0</span>)</h2>
+                <p id="extractedMeta" class="card-sub">Review customer matches, resolve any ambiguities, and save.</p>
+              </div>
+              <div class="btn-row">
+                <button id="saveAllExtractedBtn" class="btn btn-primary">Save All Visits</button>
+                <button id="clearExtractedBtn" class="btn btn-ghost">Clear</button>
+              </div>
+            </div>
+            <div id="extractedCardsContainer" class="extracted-grid"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: UPLOAD AUDIO -->
+        <section id="view-upload-audio" class="view">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Upload Existing Audio Recording</h2>
+                <p class="card-sub">Process phone recordings or WhatsApp voice notes from field visits</p>
+              </div>
+              <span class="pill pill-outline" id="allowedFormatsHint">MP3, WAV, M4A, WEBM, OGG, FLAC, AAC</span>
+            </div>
+
+            <div id="uploadDropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload audio file">
+              <div class="dropzone-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <div class="dropzone-title">Drag &amp; drop an audio file here, or click to browse</div>
+              <div class="muted small">Supports common field audio formats · Maximum 25 MB per file</div>
+              <input id="audioFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.webm,.ogg,.oga,.flac,.aac,.mp4,.mpeg,.mpga" hidden />
+            </div>
+
+            <div id="selectedUploadPanel" class="selected-file-panel hidden mt-16">
+              <div class="selected-file-info">
+                <strong id="selectedUploadName"></strong>
+                <span id="selectedUploadSize" class="pill pill-outline"></span>
+              </div>
+              <audio id="selectedUploadPlayer" controls class="mt-8"></audio>
+              <div class="inline-controls mt-12">
+                <select id="uploadLangSelect" class="select select-sm">
+                  <option value="auto">Auto-detect (EN / TE / HI / Mixed)</option>
+                  <option value="en">English</option>
+                  <option value="te">Telugu (తెలుగు)</option>
+                  <option value="hi">Hindi (हिन्दी)</option>
+                </select>
+                <button id="processUploadedFileBtn" class="btn btn-primary btn-sm">Upload, Transcribe &amp; Extract</button>
+                <button id="saveUploadedFileOnlyBtn" class="btn btn-outline btn-sm">Upload Only</button>
+              </div>
+              <div id="uploadPageStatus" class="status-note mt-12 hidden"></div>
+            </div>
+          </div>
+
+          <div class="card mt-20">
+            <div class="card-header">
+              <div>
+                <h2>Audio Library</h2>
+                <p class="card-sub">Playback &amp; re-process previously saved recordings</p>
+              </div>
+              <button id="refreshAudioLibraryBtn" class="btn btn-outline btn-sm">Refresh</button>
+            </div>
+            <div id="audioLibraryList" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: CUSTOMER DETAILS -->
+        <section id="view-customers" class="view">
+          <div class="card mb-20">
+            <div class="card-header">
+              <div>
+                <h2>Master Client Directory</h2>
+                <p class="card-sub" id="datasetSourceMeta">Source: Hackathon_Master_Data.xlsx → Sheet T2 Data (original file preserved read-only)</p>
+              </div>
+              <button id="viewDatasetSchemaBtn" class="btn btn-outline btn-sm">View Dataset Schema</button>
+            </div>
+
+            <div class="filters-row">
+              <input id="clientSearchInput" class="input" type="search" placeholder="Search company, contact, nickname (e.g. Sharma ji, Srinivas garu), city, product..." />
+              <select id="clientStatusFilter" class="select">
+                <option value="">All Statuses</option>
+              </select>
+              <select id="clientLangFilter" class="select">
+                <option value="">All Languages</option>
+              </select>
+              <select id="clientCityFilter" class="select">
+                <option value="">All Cities</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Quick Matcher Tester -->
+          <div class="card matcher-card mb-20">
+            <div class="card-header">
+              <div>
+                <h3>Customer Name Matcher Tester</h3>
+                <p class="card-sub">Tests exact, nickname (<code>called_as</code>), fuzzy, city/area boost &amp; ambiguity flags</p>
+              </div>
+              <span class="pill pill-info">Live Engine</span>
+            </div>
+            <div class="inline-controls">
+              <input id="matcherQueryInput" class="input" type="text" placeholder="Try: Sharma ji, Srinivas garu, Paaji, Kaveri, or an unknown name..." />
+              <input id="matcherContextInput" class="input" type="text" placeholder="Optional context (e.g. Kukatpally, Begum Bazaar, roofing)" />
+              <button id="runMatcherBtn" class="btn btn-primary btn-sm">Test Match</button>
+            </div>
+            <div id="matcherResultBox" class="mt-12 hidden"></div>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap" id="clientsTableWrap"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: VISIT HISTORY -->
+        <section id="view-history" class="view">
+          <div class="card mb-20">
+            <div class="card-header">
+              <div>
+                <h2>Saved Visit Records</h2>
+                <p class="card-sub">All records persist in SQLite across refreshes and restarts</p>
+              </div>
+              <span id="historyCountLabel" class="pill pill-outline">0 records</span>
+            </div>
+            <div class="filters-row">
+              <input id="historySearchInput" class="input" type="search" placeholder="Search customer, summary, next action, transcript..." />
+              <select id="historyMatchFilter" class="select">
+                <option value="">All Match Types</option>
+                <option value="matched">Matched</option>
+                <option value="ambiguous">Ambiguous</option>
+                <option value="unmatched">Unmatched / NEW</option>
+              </select>
+              <select id="historyMoodFilter" class="select">
+                <option value="">All Moods</option>
+                <option value="positive">Positive</option>
+                <option value="neutral">Neutral</option>
+                <option value="at_risk">At Risk</option>
+                <option value="unclear">Unclear</option>
+              </select>
+              <select id="historyFuFilter" class="select">
+                <option value="">Follow-up: Any</option>
+                <option value="true">Has Follow-up Date</option>
+                <option value="false">No Follow-up Date</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap" id="historyTableWrap"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: FOLLOW-UPS -->
+        <section id="view-follow-ups" class="view">
+          <div class="kpi-grid compact" id="followUpKpis"></div>
+
+          <div class="grid-2 align-start mt-20">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Follow-up Schedule</h2>
+                  <p class="card-sub">Grouped relative to reference date</p>
+                </div>
+                <div class="tab-group" id="fuStatusTabs">
+                  <button class="tab-btn active" data-fu-filter="pending">Pending</button>
+                  <button class="tab-btn" data-fu-filter="completed">Completed</button>
+                  <button class="tab-btn" data-fu-filter="">All</button>
+                </div>
+              </div>
+              <div id="followUpsList" class="list-stack"></div>
+
+              <div class="divider"></div>
+              <h3 class="mb-8">Visits Without Follow-up Date</h3>
+              <p class="muted small mb-12">Follow-up dates are intentionally left blank when none were mentioned in the recording.</p>
+              <div id="visitsWithoutDateList" class="list-stack"></div>
+            </div>
+
+            <!-- Follow-up Message Draft Generator -->
+            <div class="card card-accent-top">
+              <div class="card-header">
+                <div>
+                  <h2>Message Draft Generator</h2>
+                  <p class="card-sub">Strictly grounded in visit transcript &amp; dataset</p>
+                </div>
+                <span class="pill pill-info">Never auto-sent</span>
+              </div>
+
+              <div class="form-grid-2">
+                <div>
+                  <label class="field-label" for="draftVisitSelect">Select Visit</label>
+                  <select id="draftVisitSelect" class="select"></select>
+                </div>
+                <div>
+                  <label class="field-label" for="draftChannelSelect">Channel</label>
+                  <select id="draftChannelSelect" class="select">
+                    <option value="whatsapp">WhatsApp</option>
+                    <option value="email">Email</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row mt-12">
+                <label class="field-label" for="draftLanguageSelect">Draft Language</label>
+                <select id="draftLanguageSelect" class="select">
+                  <option value="english">English</option>
+                  <option value="telugu">Telugu (తెలుగు)</option>
+                </select>
+              </div>
+
+              <div class="btn-row mt-12">
+                <button id="generateDraftBtn" class="btn btn-primary">Generate Draft (AI)</button>
+              </div>
+              <div id="draftStatusNote" class="status-note mt-12 hidden"></div>
+
+              <div id="draftEditorWrap" class="draft-editor hidden mt-16">
+                <div class="safety-tag">Review before sending — this app never sends messages automatically.</div>
+                <div id="draftSubjectRow" class="mt-12">
+                  <label class="field-label" for="draftSubjectInput">Subject</label>
+                  <input id="draftSubjectInput" class="input" type="text" />
+                </div>
+                <div class="mt-12">
+                  <label class="field-label" for="draftBodyInput">Message Body</label>
+                  <textarea id="draftBodyInput" class="textarea" rows="8"></textarea>
+                </div>
+                <div id="draftFactsWrap" class="chip-row mt-12"></div>
+                <div class="btn-row mt-12">
+                  <button id="saveDraftEditBtn" class="btn btn-primary btn-sm">Save Edits</button>
+                  <button id="copyDraftBtn" class="btn btn-outline btn-sm">Copy Message</button>
+                  <button id="deleteCurrentDraftBtn" class="btn btn-ghost btn-sm danger-text">Delete</button>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+              <h3 class="mb-8">Saved Drafts</h3>
+              <div id="savedDraftsList" class="list-stack"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Generic Modal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modalDialog" class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modalTitle">Details</h2>
+        <button id="modalCloseBtn" class="icon-btn" aria-label="Close modal">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/recorder.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
